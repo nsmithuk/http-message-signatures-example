@@ -12,4 +12,6 @@ COPY app.py .
 USER 10001:10001
 
 EXPOSE 8080
+# Waitress handles SIGINT and shuts down its worker threads.
+STOPSIGNAL SIGINT
 CMD ["python", "app.py"]

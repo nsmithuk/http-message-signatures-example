@@ -33,6 +33,37 @@ runs the client. It stops the containers once the examples conclude. The
 client checks the status and response of each request and exits with a
 non-zero status if an example fails.
 
+The interleaved Docker Compose output tells the story of each numbered example.
+The client describes what it prepares, signs, modifies and sends. The server
+reports key lookup, verification, the reason for any rejection and the HTTP
+response. A `PASS` means the outcome matched the scenario's expectation, whether
+that was acceptance or rejection. The server numbers its API requests locally
+(health checks excluded), matching the scenario numbers during a fresh demo
+run. This helps follow the two streams if log lines arrive out of order.
+
+For example, a replay looks like this (excerpt):
+
+```text
+client-1  | === [3/8] Replay a previously accepted GET | expect HTTP 401 ===
+client-1  |   REPLAY     Resending example 1 unchanged, including its signature and nonce
+client-1  |   SEND       GET /api/hello?name=Neil+%26+friends
+server-1  |   RECEIVE    [request 03] GET /api/hello | 0 body bytes | query present
+server-1  |   LOOKUP     [request 03] Extracting the unverified key ID from Signature-Input
+server-1  |   KEY        [request 03] Found trusted ML-DSA-65 public key (keyid=example-client)
+server-1  |   VERIFY     [request 03] Checking signature, required coverage, freshness, body digest and replay protection
+server-1  |   REJECT     [request 03] Nonce has already been claimed (replayed signature)
+server-1  |   RESPOND    [request 03] HTTP 401
+client-1  |   RECEIVE    HTTP 401 {"error":"Invalid request signature"}
+client-1  |   PASS       Expected response received
+```
+
+The client summarises the generated digest and signature headers, including
+the signed components, algorithm, key ID, validity window and signature size.
+Neither application prints private key material, raw signatures or nonce values.
+The server does not log request bodies, query values or untrusted signature
+metadata, and its HTTP error response remains generic. The client logs the
+demonstration's URLs and responses, which contain only sample data.
+
 | Request | Expected status |
 | --- | --- |
 | Signed GET with a query parameter | 200 |
