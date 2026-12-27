@@ -1,0 +1,23 @@
+name: Docker example
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Generate demo keys
+        run: docker compose run --rm --build keygen
+      - name: Run server and client
+        run: docker compose up --build --abort-on-container-exit --exit-code-from client
+      - name: Clean up
+        if: always()
+        run: docker compose down --volumes
