@@ -72,6 +72,8 @@ def main():
     log("READY", f"Loaded ML-DSA-65 private key (keyid={KEY_ID})")
     log("TARGET", base_url)
     rejected = {"error": "Invalid request signature"}
+    names = {"name": "Alice & Bob"}
+    alice_to_bob = {"from": "Alice", "to": "Bob", "message": "Meet at 10:00"}
 
     with requests.Session() as session:
         session.trust_env = False
@@ -79,16 +81,16 @@ def main():
         # Sign and send a GET request with a percent-encoded query parameter.
         start_example(1, "Signed GET", 200)
         get = prepare_signed_request(
-            session, requests.Request("GET", f"{base_url}/api/hello", params={"name": "Neil & friends"}), signer
+            session, requests.Request("GET", f"{base_url}/api/hello", params=names), signer
         )
-        send(session, get, "Signed GET", 200, {"message": "Hello, Neil & friends!"})
+        send(session, get, "Signed GET", 200, {"message": "Hello, Alice & Bob!"})
 
         # Sign and send a POST request with a JSON body.
         start_example(2, "Signed POST", 200)
         post = prepare_signed_request(
-            session, requests.Request("POST", f"{base_url}/api/echo", json={"message": "Hello!"}), signer
+            session, requests.Request("POST", f"{base_url}/api/echo", json=alice_to_bob), signer
         )
-        send(session, post, "Signed POST", 200, {"received": {"message": "Hello!"}})
+        send(session, post, "Signed POST", 200, {"received": alice_to_bob})
 
         # Reuse the exact same signed GET, including its nonce.
         start_example(3, "Replay a previously accepted GET", 401)
@@ -98,38 +100,42 @@ def main():
         # Alter the body after signing (same byte length).
         start_example(4, "Tamper with the POST body", 401)
         tampered = prepare_signed_request(
-            session, requests.Request("POST", f"{base_url}/api/echo", json={"message": "Hello!"}), signer
+            session, requests.Request("POST", f"{base_url}/api/echo", json=alice_to_bob), signer
         )
-        tampered.body = tampered.body.replace(b"Hello!", b"World!")
-        log("TAMPER", 'Changed JSON message from "Hello!" to "World!" after signing')
+        tampered.body = tampered.body.replace(b"Meet at 10:00", b"Meet at 11:00")
+        log("TAMPER", "Changed Alice's message to Bob: meeting time from 10:00 to 11:00 after signing")
         log("TAMPER", "Retained original digest and signature")
         send(session, tampered, "Tampered POST body", 401, rejected)
 
         # Change a signed query parameter without changing the signature.
         start_example(5, "Tamper with the GET query", 401)
         tampered_query = prepare_signed_request(
-            session, requests.Request("GET", f"{base_url}/api/hello", params={"name": "Neil"}), signer
+            session, requests.Request("GET", f"{base_url}/api/hello", params={"name": "Alice"}), signer
         )
-        tampered_query.url = tampered_query.url.replace("name=Neil", "name=Alex")
-        log("TAMPER", "Changed name=Neil to name=Alex after signing; retained original signature")
+        tampered_query.url = tampered_query.url.replace("name=Alice", "name=Bob")
+        log("TAMPER", "Changed name=Alice to name=Bob after signing; retained original signature")
         send(session, tampered_query, "Tampered GET query", 401, rejected)
 
         start_example(6, "Unsigned GET", 401)
         log("UNSIGNED", "Sending without Content-Digest, Signature-Input or Signature")
-        unsigned = session.prepare_request(requests.Request("GET", f"{base_url}/api/hello"))
+        unsigned = session.prepare_request(requests.Request("GET", f"{base_url}/api/hello", params=names))
         send(session, unsigned, "Unsigned GET", 401, rejected)
 
         start_example(7, "Malformed Signature-Input", 401)
         log("MALFORMED", "Sending an invalid Signature-Input field")
         malformed = session.prepare_request(
-            requests.Request("GET", f"{base_url}/api/hello", headers={"Signature-Input": "not a valid dictionary"})
+            requests.Request(
+                "GET", f"{base_url}/api/hello", params=names, headers={"Signature-Input": "not a valid dictionary"}
+            )
         )
         send(session, malformed, "Malformed Signature-Input", 401, rejected)
 
         start_example(8, "Unknown key ID", 401)
         log("KEY ID", "Signing with the same private key but an unregistered key ID")
         unknown_signer = CryptoSigner(private_key, algorithm=SignatureAlgorithm.ML_DSA_65, key_id="unknown-client")
-        unknown = prepare_signed_request(session, requests.Request("GET", f"{base_url}/api/hello"), unknown_signer)
+        unknown = prepare_signed_request(
+            session, requests.Request("GET", f"{base_url}/api/hello", params=names), unknown_signer
+        )
         send(session, unknown, "Unknown key ID", 401, rejected)
 
     print("\n=== PASS: All 8 examples behaved as expected ===", flush=True)

@@ -25,7 +25,8 @@ or build the image independently from this directory:
 docker build -t httpsign-example-client .
 ```
 
-The demo sends valid signed requests followed by unsuccessful attempts
+The demo sends a signed greeting for Alice & Bob and a signed JSON message
+from Alice to Bob, followed by unsuccessful attempts
 to replay a request, modify its signed content, omit a signature or use
 an unknown key ID. It checks each response and returns a non-zero exit
 status if any scenario fails.

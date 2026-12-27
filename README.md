@@ -47,7 +47,7 @@ For example, a replay looks like this (with illustrative signature metadata):
 client-1  | === [3/8] Replay a previously accepted GET | expect HTTP 401 ===
 client-1  |   REPLAY     Resending example 1 unchanged, including its signature and nonce
 client-1  |   HEADER     Signature-Input: sig1=("@method" "@scheme" "@authority" "@path" "@query" "content-digest");created=1798398475;keyid="example-client";alg="ml-dsa-65";expires=1798398495;nonce="example-nonce-for-documentation"
-client-1  |   SEND       GET /api/hello?name=Neil+%26+friends
+client-1  |   SEND       GET /api/hello?name=Alice+%26+Bob
 server-1  |   RECEIVE    [request 03] GET /api/hello | 0 body bytes | query present
 server-1  |   LOOKUP     [request 03] Extracting the unverified key ID from Signature-Input
 server-1  |   KEY        [request 03] Found trusted ML-DSA-65 public key (keyid=example-client)
@@ -70,11 +70,11 @@ logging is intended for the demonstration, not sensitive production traffic.
 
 | Request | Expected status |
 | --- | --- |
-| Signed GET with a query parameter | 200 |
-| Signed POST with a JSON body | 200 |
+| Signed GET with Alice & Bob in a query parameter | 200 |
+| Signed POST with a message from Alice to Bob | 200 |
 | Replay of the signed GET | 401 |
-| POST body modified after signing | 401 |
-| GET query modified after signing | 401 |
+| Meeting time in Alice's message modified after signing | 401 |
+| GET query changed from Alice to Bob after signing | 401 |
 | Unsigned GET | 401 |
 | Malformed Signature-Input | 401 |
 | Signature with an unknown key ID | 401 |

@@ -15,7 +15,7 @@ of the URL before verification.
 | Endpoint | Behaviour |
 | --- | --- |
 | `GET /health` | Unsigned health check |
-| `GET /api/hello?name=Neil` | Requires a valid signature; returns a greeting |
+| `GET /api/hello?name=Alice+%26+Bob` | Requires a valid signature; returns a greeting |
 | `POST /api/echo` | Requires a valid signature; returns the submitted JSON |
 
 The only key required is a PEM-encoded ML-DSA-65 public key at
