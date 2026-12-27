@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from time import sleep
 
 import requests
 from cryptography.hazmat.primitives.asymmetric import mldsa
@@ -8,6 +9,7 @@ from httpsign import HeaderField, HTTPRequest, SignatureAlgorithm, SigningPolicy
 from httpsign.backends.crypto import CryptoSigner
 
 KEY_ID = "example-client"
+DEMO_PAUSE_SECONDS = 0.5
 
 
 def log(stage, message):
@@ -51,12 +53,17 @@ def prepare_signed_request(session, request, signer):
 def send(session, prepared, description, expected_status, expected_json):
     log("HEADER", f"Signature-Input: {prepared.headers.get('Signature-Input', '(absent)')}")
     log("SEND", f"{prepared.method} {prepared.path_url}")
+    # Let Docker display the client logs before the server starts responding.
+    sleep(DEMO_PAUSE_SECONDS)
     response = session.send(prepared, timeout=10, allow_redirects=False)
+    # Give the server logs time to reach the combined output before continuing.
+    sleep(DEMO_PAUSE_SECONDS)
     log("RECEIVE", f"HTTP {response.status_code} {response.text.strip()}")
     if response.status_code != expected_status or response.json() != expected_json:
         log("FAIL", f"Expected HTTP {expected_status} {expected_json}")
         raise RuntimeError(f"Unexpected response to {description}")
     log("PASS", "Expected response received")
+    sleep(DEMO_PAUSE_SECONDS)
 
 
 def main():

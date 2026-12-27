@@ -39,7 +39,11 @@ reports key lookup, verification, the reason for any rejection and the HTTP
 response. A `PASS` means the outcome matched the scenario's expectation, whether
 that was acceptance or rejection. The server numbers its API requests locally
 (health checks excluded), matching the scenario numbers during a fresh demo
-run. This helps follow the two streams if log lines arrive out of order.
+run. The client pauses for half a second before sending each request, after
+receiving its response and after completing the scenario. These pauses give
+Docker Compose time to display the two log streams in sequence without
+changing signature policy or server behaviour. Request numbers still help if
+logs arrive out of order.
 
 For example, a replay looks like this (with illustrative signature metadata):
 
