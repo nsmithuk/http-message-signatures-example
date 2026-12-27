@@ -41,11 +41,12 @@ that was acceptance or rejection. The server numbers its API requests locally
 (health checks excluded), matching the scenario numbers during a fresh demo
 run. This helps follow the two streams if log lines arrive out of order.
 
-For example, a replay looks like this (excerpt):
+For example, a replay looks like this (with illustrative signature metadata):
 
 ```text
 client-1  | === [3/8] Replay a previously accepted GET | expect HTTP 401 ===
 client-1  |   REPLAY     Resending example 1 unchanged, including its signature and nonce
+client-1  |   HEADER     Signature-Input: sig1=("@method" "@scheme" "@authority" "@path" "@query" "content-digest");created=1798398475;keyid="example-client";alg="ml-dsa-65";expires=1798398495;nonce="example-nonce-for-documentation"
 client-1  |   SEND       GET /api/hello?name=Neil+%26+friends
 server-1  |   RECEIVE    [request 03] GET /api/hello | 0 body bytes | query present
 server-1  |   LOOKUP     [request 03] Extracting the unverified key ID from Signature-Input
@@ -58,11 +59,14 @@ client-1  |   PASS       Expected response received
 ```
 
 The client summarises the generated digest and signature headers, including
-the signed components, algorithm, key ID, validity window and signature size.
-Neither application prints private key material, raw signatures or nonce values.
+the signed components, validity window and signature size. Before sending each
+request, it prints the exact `Signature-Input` header, including the key ID,
+algorithm, timestamps and nonce (or marks the header as absent). This makes it
+possible to compare the original and replayed signature metadata directly.
+Neither application prints private key material or raw signatures.
 The server does not log request bodies, query values or untrusted signature
-metadata, and its HTTP error response remains generic. The client logs the
-demonstration's URLs and responses, which contain only sample data.
+metadata, and its HTTP error response remains generic. The detailed client
+logging is intended for the demonstration, not sensitive production traffic.
 
 | Request | Expected status |
 | --- | --- |

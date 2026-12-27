@@ -42,7 +42,6 @@ def prepare_signed_request(session, request, signer):
     digest_summary = ", ".join(f"{name} ({len(value)} bytes)" for name, (value, _) in digests.items())
     log("DIGEST", f"Content-Digest: {digest_summary}")
     log("COVER", "Signed components: " + ", ".join(name for name, _ in components))
-    log("METADATA", f"Signature-Input: keyid={parameters['keyid']}, alg={parameters['alg']}, fresh nonce")
     lifetime = parameters["expires"] - parameters["created"]
     log("VALIDITY", f"created={parameters['created']}, expires={parameters['expires']} ({lifetime}s)")
     log("SIGNATURE", f"Signature: sig1 ({len(signature)} bytes before base64 encoding)")
@@ -50,6 +49,7 @@ def prepare_signed_request(session, request, signer):
 
 
 def send(session, prepared, description, expected_status, expected_json):
+    log("HEADER", f"Signature-Input: {prepared.headers.get('Signature-Input', '(absent)')}")
     log("SEND", f"{prepared.method} {prepared.path_url}")
     response = session.send(prepared, timeout=10, allow_redirects=False)
     log("RECEIVE", f"HTTP {response.status_code} {response.text.strip()}")
