@@ -51,6 +51,7 @@ def prepare_signed_request(session, request, signer):
 
 
 def send(session, prepared, description, expected_status, expected_json):
+    log("HEADER", f"Content-Digest: {prepared.headers.get('Content-Digest', '(absent)')}")
     log("HEADER", f"Signature-Input: {prepared.headers.get('Signature-Input', '(absent)')}")
     log("SEND", f"{prepared.method} {prepared.path_url}")
     # Let Docker display the client logs before the server starts responding.
