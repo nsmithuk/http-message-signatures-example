@@ -12,26 +12,64 @@ post-quantum signatures.
 The applications are independently built and run in separate Docker
 containers. They share no Python code or private key material.
 
+## Prerequisites
+
+- Git.
+- A running Docker environment with the Docker CLI and Docker Compose v2
+  (the `docker compose` command).
+
+Start [Docker Desktop](https://www.docker.com/products/docker-desktop/),
+[Colima](https://github.com/abiosoft/colima) (`colima start`), or a similar
+Docker environment before running the example. On Linux, a running Docker
+Engine with the CLI and Compose installed is sufficient.
+
+Check that Docker is running and Compose is available:
+
+```sh
+docker info
+docker compose version
+```
+
 ## Run the example
 
-With Docker and Docker Compose installed:
+### 1. Clone the repository (once)
 
 ```sh
 git clone https://github.com/nsmithuk/http-message-signatures-example.git
 cd http-message-signatures-example
+```
+
+### 2. Generate the keys (once)
+
+From the repository directory:
+
+```sh
 docker compose run --rm --build keygen
+```
+
+This generates an ML-DSA-65 key pair and stores the private and public keys
+in separate Docker volumes. Only the public-key volume is mounted into the
+server, and only the private-key volume is mounted into the client. Both
+mounts are read-only during the demonstration.
+
+The keys are retained between runs. The key generator refuses to overwrite
+existing keys, so there is no need to run this command again unless you have
+removed the key volumes.
+
+### 3. Run the demonstration (repeat as often as you like)
+
+```sh
 docker compose up --build --abort-on-container-exit --exit-code-from client
 ```
 
-The first Compose command generates an ML-DSA-65 key pair. Docker stores the
-private and public keys in separate named volumes. Only the public-key
-volume is mounted into the server, and only the private-key volume is
-mounted into the client. Both mounts are read-only during the demonstration.
+This command builds the images as needed, starts the server, waits for it
+to become healthy, and runs the client. Both containers stop automatically
+when the demonstration finishes. The client checks every response and exits
+with a non-zero status if an example fails.
 
-The second command starts the server, waits for it to become healthy, then
-runs the client. It stops the containers once the examples conclude. The
-client checks the status and response of each request and exits with a
-non-zero status if an example fails.
+Repeat this command to run the demonstration again using the existing keys.
+
+## What to expect
 
 The interleaved Docker Compose output tells the story of each numbered example.
 The client describes what it prepares, signs, modifies and sends. The server
@@ -83,17 +121,22 @@ logging is intended for the demonstration, not sensitive production traffic.
 | Malformed Signature-Input | 401 |
 | Signature with an unknown key ID | 401 |
 
-To run the examples again, reuse the existing keys:
+## Clean up
+
+Remove the containers and network, keeping the generated keys for future runs:
 
 ```sh
-docker compose up --build --abort-on-container-exit --exit-code-from client
+docker compose down
 ```
 
-To stop and remove containers **and delete the generated demo keys**:
+To also **delete the generated demo keys**:
 
 ```sh
 docker compose down --volumes
 ```
+
+If you delete the volumes, repeat step 2 to generate new keys before running
+the example again.
 
 ## What is being signed?
 
