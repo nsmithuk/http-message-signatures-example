@@ -10,13 +10,21 @@ permissions:
 
 jobs:
   example:
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [all, A, B, C, D]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - name: Generate demo keys
         run: docker compose run --rm --build keygen
+      - name: Confirm key generation is repeatable
+        run: docker compose run --rm keygen
       - name: Run server and client
+        env:
+          DEMO_CHAPTER: ${{ matrix.chapter }}
         run: docker compose up --build --abort-on-container-exit --exit-code-from client
       - name: Clean up
         if: always()

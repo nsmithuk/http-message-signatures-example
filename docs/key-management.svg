@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240" role="img" aria-labelledby="title desc">
+  <title id="title">Independent ML-DSA-65 key pairs</title>
+  <desc id="desc">Alice keeps her private key and Bob's public key. Bob keeps his private key and Alice's public key. The private keys are never shared.</desc>
+  <rect width="1000" height="240" rx="14" fill="#f8fafc"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#172033">
+    <rect x="12" y="12" width="482" height="216" rx="12" fill="#fff" stroke="#d7dee7"/>
+    <rect x="506" y="12" width="482" height="216" rx="12" fill="#fff" stroke="#d7dee7"/>
+    <g font-size="22" font-weight="650">
+      <text x="32" y="42">Alice — client</text>
+      <text x="526" y="42">Bob — server</text>
+    </g>
+    <g font-size="20" font-weight="600">
+      <rect x="32" y="60" width="442" height="66" rx="8" fill="#fff6e7"/>
+      <rect x="526" y="60" width="442" height="66" rx="8" fill="#fff6e7"/>
+      <text x="48" y="86" fill="#9a5709">Alice's private key</text>
+      <text x="542" y="86" fill="#9a5709">Bob's private key</text>
+      <rect x="32" y="138" width="442" height="66" rx="8" fill="#eaf6ed"/>
+      <rect x="526" y="138" width="442" height="66" rx="8" fill="#eaf6ed"/>
+      <text x="48" y="164" fill="#157347">Bob's trusted public key</text>
+      <text x="542" y="164" fill="#157347">Alice's trusted public key</text>
+    </g>
+    <g font-size="17" fill="#526176">
+      <text x="48" y="110">Signs requests</text>
+      <text x="542" y="110">Signs responses</text>
+      <text x="48" y="188">Verifies responses</text>
+      <text x="542" y="188">Verifies requests</text>
+    </g>
+  </g>
+</svg>

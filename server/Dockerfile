@@ -5,8 +5,9 @@ WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && mkdir -p /keys/public \
-    && chown -R 10001:10001 /keys
+    && mkdir -p /keys/public /keys/server-private \
+    && chown -R 10001:10001 /keys \
+    && chmod 700 /keys/server-private
 
 COPY app.py .
 USER 10001:10001

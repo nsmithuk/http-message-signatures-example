@@ -7,11 +7,14 @@ services:
     volumes:
       - private-keys:/keys/private
       - public-keys:/keys/public
+      - server-private-keys:/keys/server-private
+      - server-public-keys:/keys/server-public
 
   server:
     build: ./server
     volumes:
       - public-keys:/keys/public:ro
+      - server-private-keys:/keys/server-private:ro
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:
@@ -28,9 +31,13 @@ services:
         condition: service_healthy
     volumes:
       - private-keys:/keys/private:ro
+      - server-public-keys:/keys/server-public:ro
     environment:
       SERVER_URL: http://server:8080
+      DEMO_CHAPTER: ${DEMO_CHAPTER:-all}
 
 volumes:
   private-keys:
   public-keys:
+  server-private-keys:
+  server-public-keys:
