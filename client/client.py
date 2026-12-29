@@ -31,6 +31,14 @@ CLIENT_KEY_ID = "example-client"
 SERVER_KEY_ID = "example-server"
 DEMO_PAUSE_SECONDS = 0.5
 
+# Keep rejection logs readable instead of printing raw exception messages.
+REJECTION_REASONS = {
+    ContentDigestError: "Response content digest does not match the received body",
+    SignatureFormatError: "Missing or malformed response signature fields",
+    ReplayDetectedError: "Response nonce has already been claimed (replayed signature)",
+    InvalidSignatureError: "Cryptographic signature does not match the covered components",
+}
+
 
 def log(stage, message):
     print(f"  {stage:<10} {message}", flush=True)
@@ -136,7 +144,8 @@ def verify_response(response, verifier, replay_cache, *, policy=None, expected_e
     except VerificationError as exc:
         if expected_error is None or not isinstance(exc, expected_error):
             raise
-        log("REJECT", f"{type(exc).__name__}: {exc}")
+        reason = REJECTION_REASONS.get(type(exc), "Response signature verification failed")
+        log("REJECT", f"{type(exc).__name__}: {reason}")
         log("PASS", "Response rejected by Alice as expected; contents not used")
         sleep(DEMO_PAUSE_SECONDS)
         return
