@@ -1,2 +1,2 @@
-httpsign[crypto]==0.1.0a1
+httpsign[crypto]==0.1.0a2
 requests==2.34.2
