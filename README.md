@@ -101,6 +101,11 @@ With no chapter specified, all 16 examples run.
 
 ## What to expect
 
+For a visual walkthrough of all 16 examples, see
+[HTTP Message Signatures in Action](https://nsmith.net/http-message-signatures-in-action).
+It includes the full colour-coded output, a sequence diagram for each example,
+and an explanation of why verification succeeds or fails.
+
 The interleaved Docker Compose logs tell the story of each labelled example.
 Alice describes what she prepares, signs, modifies, sends and verifies. Bob
 reports key lookup, request verification, application handling, response
